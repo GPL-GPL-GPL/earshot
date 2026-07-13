@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "earshot.protocol.v1",
+  "title": "Earshot v2 protocol — single source of truth",
+  "description": "Every message between engine, brain, shell, and webviews. WS envelope wraps events/cmds/resps; 'bus' section documents in-process brain<->engine frames (mirrored over WS only if the brain is split out). Generated TS (protocol/gen/ts) and pydantic (protocol/gen/py) types are checked in; regen-diff test guards drift.",
+  "version": 1,
+  "envelope": {
+    "type": "object",
+    "required": ["v", "seq", "ts", "kind", "name", "data"],
+    "properties": {
+      "v": { "const": 1 },
+      "seq": { "type": "integer", "description": "sender-monotonic" },
+      "ts": { "type": "number", "description": "unix ms" },
+      "kind": { "enum": ["event", "cmd", "resp"] },
+      "name": { "type": "string" },
+      "data": { "type": "object" }
+    }
+  },
+  "handshake": {
+    "description": "Engine prints exactly one stdout line at boot; shell parses it and injects port+token into webviews. Not a WS message.",
+    "hello": {
+      "type": "object",
+      "required": ["event", "port", "token"],
+      "properties": {
+        "event": { "const": "hello" },
+        "port": { "type": "integer" },
+        "token": { "type": "string", "minLength": 32, "maxLength": 64 }
+      }
+    }
+  },
+  "enums": {
+    "EngineState": ["starting", "idle", "listening", "thinking", "speaking", "followup", "muted", "error"],
+    "VoiceTier": ["ack", "routine", "presence"],
+    "TtsEngine": ["kokoro", "elevenlabs", "sapi"],
+    "UtteranceSource": ["wake", "ptt", "followup", "bargein", "hud_text"],
+    "SayStatus": ["completed", "interrupted", "failed"],
+    "EndpointReason": ["smart_turn", "silence_cap", "max_seconds", "manual_stop", "no_speech_timeout"],
+    "RouterMode": ["tiered", "all_local", "all_eleven_degrade"]
+  },
+  "events": {
+    "state": {
+      "direction": "engine -> all",
+      "data": {
+        "state": { "$ref": "#/enums/EngineState" },
+        "since": { "type": "number" },
+        "followup": { "type": "boolean", "default": false },
+        "detail": { "type": "string", "description": "humanized substate, e.g. 'warming up models'" }
+      }
+    },
+    "rms": {
+      "direction": "engine -> ui (30Hz while active, 0Hz idle)",
+      "data": {
+        "mic": { "type": "number", "minimum": 0, "maximum": 1 },
+        "out": { "type": "number", "minimum": 0, "maximum": 1 },
+        "vad": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "wake.detected": { "direction": "engine -> all", "data": { "keyword": { "type": "string" } } },
+    "stt.partial": { "direction": "engine -> ui", "data": { "turn_id": { "type": "string" }, "text": { "type": "string" } } },
+    "stt.final": {
+      "direction": "engine -> all",
+      "data": {
+        "turn_id": { "type": "string" },
+        "text": { "type": "string" },
+        "confidence": { "type": "number" },
+        "reason": { "$ref": "#/enums/EndpointReason" },
+        "source": { "$ref": "#/enums/UtteranceSource" }
+      }
+    },
+    "brain.thinking": { "direction": "brain -> ui", "data": { "turn_id": { "type": "string" } } },
+    "brain.tool_start": {
+      "direction": "brain -> ui",
+      "data": { "turn_id": { "type": "string" }, "tool": { "type": "string" }, "summary": { "type": "string" } }
+    },
+    "brain.tool_end": {
+      "direction": "brain -> ui",
+      "data": { "turn_id": { "type": "string" }, "tool": { "type": "string" }, "ok": { "type": "boolean" } }
+    },
+    "brain.text_delta": {
+      "direction": "brain -> ui",
+      "data": {
+        "turn_id": { "type": "string" },
+        "delta": { "type": "string" },
+        "channel": { "enum": ["spoken", "detail", "raw"], "description": "tag-gated by the chunker; 'raw' = untagged mid-turn text (display only)" }
+      }
+    },
+    "brain.turn_done": {
+      "direction": "brain -> all",
+      "data": {
+        "turn_id": { "type": "string" },
+        "spoken_summary": { "type": "string" },
+        "duration_ms": { "type": "integer" },
+        "interrupted": { "type": "boolean" },
+        "tool_uses": { "type": "integer" },
+        "queued_pending": { "type": "integer" },
+        "errored": { "type": "boolean", "default": false }
+      }
+    },
+    "ack.played": { "direction": "engine -> ui", "data": { "turn_id": { "type": "string" }, "clip_id": { "type": "string" } } },
+    "tts.start": {
+      "direction": "engine -> ui",
+      "data": {
+        "utterance_id": { "type": "string" },
+        "turn_id": { "type": "string" },
+        "engine": { "$ref": "#/enums/TtsEngine" },
+        "tier": { "$ref": "#/enums/VoiceTier" },
+        "text": { "type": "string" }
+      }
+    },
+    "tts.progress": {
+      "direction": "engine -> ui (~10Hz during playback)",
+      "data": {
+        "utterance_id": { "type": "string" },
+        "char_offset": { "type": "integer", "description": "chars of utterance text audibly played (alignment-derived for EL, proportional for Kokoro)" },
+        "ms_played": { "type": "integer" }
+      }
+    },
+    "tts.end": {
+      "direction": "engine -> all",
+      "data": {
+        "utterance_id": { "type": "string" },
+        "status": { "$ref": "#/enums/SayStatus" },
+        "text_spoken": { "type": "string" },
+        "chars_spoken": { "type": "integer" }
+      }
+    },
+    "bargein": { "direction": "engine -> all", "data": { "turn_id": { "type": "string" } } },
+    "bargein.false": { "direction": "engine -> all", "data": { "utterance_id": { "type": "string" } } },
+    "tier.status": {
+      "direction": "engine -> ui",
+      "data": {
+        "chars_today": { "type": "integer" },
+        "chars_month": { "type": "integer" },
+        "daily_reply_count": { "type": "integer" },
+        "monthly_char_budget": { "type": "integer" },
+        "degraded": { "type": "boolean" },
+        "mode": { "$ref": "#/enums/RouterMode" }
+      }
+    },
+    "session.turn_saved": {
+      "direction": "brain -> ui",
+      "data": { "ts_ms": { "type": "integer" }, "session_id": { "type": "string" }, "focus": { "type": "string" } }
+    },
+    "focus.changed": {
+      "direction": "brain -> all",
+      "data": { "focus": { "type": "string" }, "cwd": { "type": "string" }, "resumable_session": { "type": ["string", "null"] } }
+    },
+    "device.changed": {
+      "direction": "engine -> ui",
+      "data": {
+        "inputs": { "type": "array", "items": { "type": "string" } },
+        "outputs": { "type": "array", "items": { "type": "string" } },
+        "selected_input": { "type": ["string", "null"] },
+        "selected_output": { "type": ["string", "null"] }
+      }
+    },
+    "error": {
+      "direction": "any -> all",
+      "data": {
+        "stage": { "type": "string" },
+        "message": { "type": "string" },
+        "speakable": { "type": "string", "description": "humanized, may be spoken/captioned" }
+      }
+    },
+    "doctor.report": {
+      "direction": "engine -> ui",
+      "data": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "status"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "status": { "enum": ["pass", "warn", "fail"] },
+              "detail": { "type": "string" },
+              "fix_hint": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "commands": {
+    "interrupt": { "direction": "ui/shell -> engine", "data": {} },
+    "mute.set": { "direction": "ui/shell -> engine", "data": { "muted": { "type": "boolean" } } },
+    "ptt.start": { "direction": "shell -> engine", "data": {} },
+    "ptt.stop": { "direction": "shell -> engine", "data": {} },
+    "say.text": {
+      "direction": "ui -> engine",
+      "data": { "text": { "type": "string" } },
+      "description": "typed input from HUD; dispatched as utterance{source: hud_text}"
+    },
+    "focus.set": { "direction": "ui -> brain", "data": { "name": { "type": "string" } } },
+    "session.resume": { "direction": "ui -> brain", "data": { "session_id": { "type": ["string", "null"], "description": "null = most recent archived for current focus" } } },
+    "settings.get": { "direction": "ui -> engine", "data": {} },
+    "settings.patch": { "direction": "ui -> engine", "data": { "patch": { "type": "object" } } },
+    "devices.list": { "direction": "ui -> engine", "data": {} },
+    "tts.preview": {
+      "direction": "ui -> engine",
+      "data": { "engine": { "$ref": "#/enums/TtsEngine" }, "voice": { "type": "string" }, "text": { "type": "string" } }
+    },
+    "sessions.list": { "direction": "ui -> brain", "data": { "limit": { "type": "integer", "default": 50 } } },
+    "sessions.search": { "direction": "ui -> brain", "data": { "q": { "type": "string" }, "speaker": { "enum": ["any", "user", "earshot"], "default": "any" } } },
+    "wake.test": { "direction": "ui -> engine", "data": {} },
+    "doctor.run": { "direction": "ui -> engine", "data": { "aec": { "type": "boolean", "default": false } } }
+  },
+  "resp": {
+    "description": "kind:'resp' answers a cmd by echoing its seq in data.reply_to.",
+    "data": {
+      "reply_to": { "type": "integer" },
+      "ok": { "type": "boolean" },
+      "result": { "type": "object" },
+      "error": { "type": "string" }
+    }
+  },
+  "bus": {
+    "description": "In-process brain<->engine frames (asyncio bus). Not WS messages unless the brain is split out (escape hatch), in which case they ride the same envelope.",
+    "utterance": {
+      "direction": "engine -> brain",
+      "data": {
+        "turn_id": { "type": "string" },
+        "text": { "type": "string" },
+        "confidence": { "type": "number" },
+        "source": { "$ref": "#/enums/UtteranceSource" },
+        "interrupting": { "type": "boolean", "default": false }
+      }
+    },
+    "say": {
+      "direction": "brain -> engine",
+      "data": {
+        "utterance_id": { "type": "string" },
+        "turn_id": { "type": "string" },
+        "voice_class": { "$ref": "#/enums/VoiceTier" }
+      }
+    },
+    "say_delta": { "direction": "brain -> engine", "data": { "utterance_id": { "type": "string" }, "delta": { "type": "string" } } },
+    "say_end": { "direction": "brain -> engine", "data": { "utterance_id": { "type": "string" } } },
+    "cancel_say": { "direction": "brain -> engine", "data": { "utterance_id": { "type": ["string", "null"] } } },
+    "ack": { "direction": "brain -> engine", "data": { "turn_id": { "type": "string" }, "clip_bank": { "enum": ["acknowledge", "queued", "stopped", "resumed", "error"] } } },
+    "no_ack": { "direction": "brain -> engine", "data": { "turn_id": { "type": "string" } } },
+    "set_policy": {
+      "direction": "brain -> engine",
+      "data": {
+        "router_mode": { "$ref": "#/enums/RouterMode" },
+        "follow_up_ms": { "type": "integer" },
+        "ack_delay_ms": { "type": "integer" }
+      }
+    },
+    "say_result": {
+      "direction": "engine -> brain",
+      "data": {
+        "utterance_id": { "type": "string" },
+        "status": { "$ref": "#/enums/SayStatus" },
+        "text_spoken": { "type": "string" },
+        "chars_spoken": { "type": "integer" }
+      }
+    },
+    "bargein_bus": { "direction": "engine -> brain", "data": { "turn_id": { "type": "string" } } },
+    "bargein_false_bus": { "direction": "engine -> brain", "data": { "utterance_id": { "type": "string" } } },
+    "end_session": { "direction": "brain -> engine", "data": {} }
+  }
+}

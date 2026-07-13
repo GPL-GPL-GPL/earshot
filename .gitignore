@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Rust / Tauri
+target/
+shell/src-tauri/gen/
+
+# Models & audio artifacts (fetched by bootstrap, never committed)
+models/
+*.onnx
+*.ppn
+*.pt
+engine/tests/fixtures/*.wav
+!engine/tests/fixtures/README.md
+
+# Local state
+*.local.json
+.env

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Earshot",
+  "version": "0.1.0",
+  "identifier": "com.gabe.earshot2",
+  "build": {
+    "devUrl": "http://localhost:5173/pill/",
+    "frontendDist": "placeholder-dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "pill",
+        "title": "Earshot",
+        "url": "../pill/index.html",
+        "width": 320,
+        "height": 72,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "transparent": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "focus": false,
+        "visible": true
+      },
+      {
+        "label": "hud",
+        "title": "Earshot — HUD",
+        "url": "../hud/index.html",
+        "width": 420,
+        "height": 560,
+        "minWidth": 360,
+        "minHeight": 420,
+        "resizable": true,
+        "maximizable": false,
+        "minimizable": false,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "transparent": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "focus": true,
+        "visible": false
+      },
+      {
+        "label": "onboarding",
+        "title": "Earshot — Setup",
+        "url": "../onboarding/index.html",
+        "width": 560,
+        "height": 640,
+        "resizable": true,
+        "decorations": true,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
+}

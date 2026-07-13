@@ -1,0 +1,6 @@
+# Earshot v2 — uv workspace root (virtual: no root package).
+# Members share one .venv at the repo root and one uv.lock.
+# See docs/ARCHITECTURE.md; the engine is the only Python member in W0.
+
+[tool.uv.workspace]
+members = ["engine"]

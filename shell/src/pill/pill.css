@@ -1,0 +1,304 @@
+/* The pill — 320x72 stage, 300x56 glass capsule (docs/design/shell.md §2).
+   Under Tauri the window is transparent + chromeless: this CSS is the entire
+   visible surface. Glass is CSS-drawn (layered rgba + inner border + top
+   highlight + CSS shadow), NOT OS acrylic.
+   Marquee-with-tail-fade ported from salvage
+   earshot-fleet-archive/earshot-product-fleet-5/src/styles/app.css (~106-132). */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-ui);
+  color: var(--fg);
+}
+
+/* Browser dev backdrop so the glass reads; the Tauri window stays transparent. */
+html[data-shell-env='browser'] body {
+  background:
+    radial-gradient(1200px 600px at 30% 20%, rgba(96, 165, 250, 0.10), transparent 60%),
+    #23262e;
+}
+@media (prefers-color-scheme: light) {
+  html[data-shell-env='browser'] body {
+    background:
+      radial-gradient(1200px 600px at 30% 20%, rgba(96, 165, 250, 0.16), transparent 60%),
+      #c9cedb;
+  }
+}
+
+body {
+  display: grid;
+  place-items: center;
+
+  /* State-driven orb color; overridden per body[data-state]. */
+  --orb-color: var(--state-idle);
+  --orb-glow: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 320px;
+  height: 72px;
+}
+
+.capsule {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 300px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+
+  /* Layered glass: faint top highlight over the base tint. */
+  background:
+    linear-gradient(180deg, var(--glass-highlight), rgba(255, 255, 255, 0) 42%),
+    var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+
+/* One canvas behind orb + 90px waveform ribbon. pill.ts owns the rAF policy:
+   OFF at idle (CSS breathing only), lerped waveform on rms, self-suspend. */
+.wave {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 56px;
+  pointer-events: none;
+}
+
+/* ---- orb (32px, real button, above the canvas) ---- */
+.orb {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--orb-color);
+  color: rgba(255, 255, 255, 0.92);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    filter 0.18s ease,
+    box-shadow 0.18s ease;
+  box-shadow: 0 0 12px 1px var(--orb-glow);
+}
+.orb:hover {
+  filter: brightness(1.08);
+}
+.orb:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.25);
+  outline-offset: 2px;
+}
+.orb svg {
+  width: 15px;
+  height: 15px;
+}
+.orb .slash {
+  display: none;
+}
+
+/* Space reserved for the waveform ribbon drawn on the canvas behind. */
+.ribbon-space {
+  flex: none;
+  width: 90px;
+  height: 100%;
+}
+
+/* ---- label column: 13px semibold state word over the 12px caption ---- */
+.label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.state-word {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Caption: never clip text mid-word. Long captions auto-scroll horizontally
+   when they overflow (data-marquee toggled by pill.ts after measuring).
+   Ported from fleet-5 app.css lines ~106-132. */
+.caption {
+  font-size: 12px;
+  color: var(--fg-dim);
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  /* Subtle fade at the right edge so scrolling text does not look clipped. */
+  mask-image: linear-gradient(to right, #000 0, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 90%, transparent 100%);
+}
+.caption-inner {
+  display: inline-block;
+  padding-right: 16px;
+}
+body[data-marquee='on'] .caption-inner {
+  animation: marquee 12s linear infinite;
+}
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  10% {
+    transform: translateX(0);
+  }
+  90% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Caption kinds (pill.ts sets data-kind on .caption) */
+.caption[data-kind='partial'] .caption-inner {
+  opacity: 0.62;
+  font-style: italic;
+}
+.caption[data-kind='error'] .caption-inner {
+  color: var(--state-error);
+}
+.cap-spoken {
+  color: var(--fg);
+}
+.cap-pending {
+  opacity: 0.45;
+}
+
+/* ---- status dot (8px) ---- */
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orb-color);
+  transition: background 0.18s ease;
+}
+body[data-conn='off'] .dot {
+  background: var(--state-error);
+  animation: dotblink 1.2s ease-in-out infinite;
+}
+@keyframes dotblink {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---- state styling: orb color/glow + state word color + breathing ---- */
+
+body[data-state='starting'] {
+  --orb-color: var(--state-thinking);
+  --orb-glow: rgba(241, 194, 67, 0.25);
+}
+body[data-state='starting'] .orb {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+body[data-state='starting'] .state-word {
+  color: var(--state-thinking);
+}
+
+/* idle: canvas loop OFF — this 4s CSS breathe is the only motion. */
+body[data-state='idle'] .orb {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+body[data-state='listening'] {
+  --orb-color: var(--state-listening);
+  --orb-glow: rgba(52, 211, 153, 0.45);
+}
+body[data-state='listening'] .state-word {
+  color: var(--state-listening);
+}
+
+body[data-state='thinking'] {
+  --orb-color: var(--state-thinking);
+  --orb-glow: rgba(241, 194, 67, 0.4);
+}
+body[data-state='thinking'] .state-word {
+  color: var(--state-thinking);
+}
+
+body[data-state='speaking'] {
+  --orb-color: var(--state-speaking);
+  --orb-glow: rgba(96, 165, 250, 0.45);
+}
+body[data-state='speaking'] .state-word {
+  color: var(--state-speaking);
+}
+
+body[data-state='error'] {
+  --orb-color: var(--state-error);
+  --orb-glow: rgba(255, 106, 106, 0.45);
+}
+body[data-state='error'] .state-word {
+  color: var(--state-error);
+}
+
+body[data-state='muted'] {
+  --orb-color: var(--state-muted);
+}
+body[data-state='muted'] .orb {
+  filter: saturate(0.25);
+}
+body[data-state='muted'] .orb .slash {
+  display: block;
+}
+body[data-state='muted'] .state-word {
+  color: var(--fg-dim);
+}
+
+/* Follow-up listening: dimmer + slower — "still here, no rush." */
+body[data-followup='true'] {
+  --orb-color: color-mix(in srgb, var(--state-listening) 60%, #2c2f37 40%);
+  --orb-glow: rgba(52, 211, 153, 0.22);
+}
+body[data-followup='true'] .state-word {
+  color: color-mix(in srgb, var(--state-listening) 70%, var(--fg-dim) 30%);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@earshot/shell",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Earshot webviews (pill / hud / onboarding) — vanilla TS + Vite, no framework. dev:web serves them in a plain browser against the engine WS (real or --mock) or ?demo=1.",
+  "scripts": {
+    "dev:web": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0"
+  }
+}

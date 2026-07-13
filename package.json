@@ -1,0 +1,14 @@
+{
+  "name": "earshot2",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Earshot v2 — always-on desktop voice Jarvis. Root workspace manifest.",
+  "workspaces": [
+    "shell"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev:web --workspace shell",
+    "build": "npm run build --workspace shell",
+    "typecheck": "npm run typecheck --workspace shell"
+  }
+}

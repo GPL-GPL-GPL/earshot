@@ -1,0 +1,28 @@
+[package]
+name = "earshot-shell"
+version = "0.1.0"
+description = "Earshot v2 shell — supervisor, tray, global hotkeys, pill/HUD/onboarding windows"
+authors = ["Gabe"]
+edition = "2021"
+
+# The lib name is distinct from the bin name so the Windows linker doesn't
+# collide artifacts (standard Tauri v2 template convention).
+[lib]
+name = "earshot_shell_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["process", "time", "sync", "io-util", "macros"] }
+keyring = { version = "3", features = ["windows-native"] }
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

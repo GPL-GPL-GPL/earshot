@@ -1,0 +1,13 @@
+{
+  "$schema": "gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "W0 defaults for the WS-first webviews. The web UI talks to the engine over WebSocket directly; the only Tauri APIs it needs are window ops used by shellBridge.ts (startDragging for pill drag, hide/show/focus for the HUD).",
+  "windows": ["pill", "hud", "onboarding"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus"
+  ]
+}

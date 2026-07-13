@@ -1,0 +1,50 @@
+/* Design tokens — shared by pill / HUD / onboarding (docs/design/shell.md §2).
+   Dark is the default set; light auto-selects via prefers-color-scheme. */
+
+:root {
+  color-scheme: dark;
+
+  /* State palette (evolved fleet-5 tokens) */
+  --state-idle: #6b6f78;
+  --state-listening: #34d399;
+  --state-thinking: #f1c243;
+  --state-speaking: #60a5fa;
+  --state-error: #ff6a6a;
+  --state-muted: #4a4e57;
+
+  /* Text */
+  --fg: #eef0f3;
+  --fg-dim: #a4a9b2;
+
+  /* Glass material — drawn in CSS; the Tauri window itself is transparent */
+  --glass-bg: rgba(18, 20, 26, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+
+  /* Spacing / radii */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --radius-pill: 999px;
+  --radius-md: 12px;
+
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --fg: #1b1e26;
+    --fg-dim: #5b616d;
+
+    --glass-bg: rgba(244, 246, 250, 0.86);
+    --glass-border: rgba(16, 20, 32, 0.1);
+    --glass-highlight: rgba(255, 255, 255, 0.75);
+    --glass-shadow: 0 8px 28px rgba(24, 30, 48, 0.28);
+
+    --state-muted: #9aa0ab;
+  }
+}

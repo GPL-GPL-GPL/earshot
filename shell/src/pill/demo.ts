@@ -18,7 +18,7 @@ export function startDemo(sock: EngineSocket): void {
     console.log(`[demo] cmd sent: ${name}`, data);
     if (name === 'mute.set') {
       const muted = data['muted'] === true;
-      sock.simulate('state', { state: muted ? 'muted' : 'idle', since: Date.now() });
+      sock.simulate('state', { state: muted ? 'muted' : 'idle', since: Date.now(), detail: '' });
     }
     // 'interrupt' is logged only — the scripted timeline keeps playing.
     return true;
@@ -38,6 +38,7 @@ export function startDemo(sock: EngineSocket): void {
       sock.simulate('rms', {
         mic: kind === 'mic' ? level : 0.02,
         out: kind === 'out' ? level : 0,
+        vad: kind === 'mic' ? Math.min(1, level * 1.4) : 0,
       });
     }, 33);
   };
@@ -66,10 +67,10 @@ export function startDemo(sock: EngineSocket): void {
   const ev = sock; // brevity
   const steps: Array<[number, () => void]> = [
     [0, () => ev.simulate('state', { state: 'starting', since: Date.now(), detail: 'warming up models (demo)' })],
-    [1200, () => ev.simulate('state', { state: 'idle', since: Date.now() })],
+    [1200, () => ev.simulate('state', { state: 'idle', since: Date.now(), detail: '' })],
     [3500, () => {
       ev.simulate('wake.detected', { keyword: 'hey earshot' });
-      ev.simulate('state', { state: 'listening', since: Date.now() });
+      ev.simulate('state', { state: 'listening', since: Date.now(), detail: '' });
       startRms('mic');
     }],
     [900, () => ev.simulate('stt.partial', { turn_id: 't1', text: 'what’s' })],
@@ -86,29 +87,33 @@ export function startDemo(sock: EngineSocket): void {
       stopRms();
     }],
     [250, () => {
-      ev.simulate('state', { state: 'thinking', since: Date.now() });
+      ev.simulate('state', { state: 'thinking', since: Date.now(), detail: '' });
       ev.simulate('brain.thinking', { turn_id: 't1' });
     }],
     [900, () => ev.simulate('brain.tool_start', { turn_id: 't1', tool: 'web_search', summary: 'Seattle forecast' })],
     [2100, () => ev.simulate('brain.tool_end', { turn_id: 't1', tool: 'web_search', ok: true })],
     [500, () => {
       ev.simulate('tts.start', { utterance_id: 'u1', turn_id: 't1', engine: 'kokoro', tier: 'routine', text: REPLY });
-      ev.simulate('state', { state: 'speaking', since: Date.now() });
+      ev.simulate('state', { state: 'speaking', since: Date.now(), detail: '' });
       startRms('out');
       startProgress();
     }],
     [5400, () => {
       ev.simulate('tts.end', { utterance_id: 'u1', status: 'completed', text_spoken: REPLY, chars_spoken: REPLY.length });
       stopRms();
-      ev.simulate('state', { state: 'followup', since: Date.now(), followup: true });
+      ev.simulate('state', { state: 'followup', since: Date.now(), followup: true, detail: '' });
     }],
-    [2400, () => ev.simulate('state', { state: 'idle', since: Date.now() })],
+    [2400, () => ev.simulate('state', { state: 'idle', since: Date.now(), detail: '' })],
     [3200, () => {
-      ev.simulate('error', { stage: 'brain', message: 'spawn claude: not found' });
-      ev.simulate('state', { state: 'error', since: Date.now() });
+      ev.simulate('error', {
+        stage: 'brain',
+        message: 'spawn claude: not found',
+        speakable: 'I lost my train of thought — the brain process failed to start.',
+      });
+      ev.simulate('state', { state: 'error', since: Date.now(), detail: '' });
     }],
-    [3000, () => ev.simulate('state', { state: 'muted', since: Date.now() })],
-    [2500, () => ev.simulate('state', { state: 'idle', since: Date.now() })],
+    [3000, () => ev.simulate('state', { state: 'muted', since: Date.now(), detail: '' })],
+    [2500, () => ev.simulate('state', { state: 'idle', since: Date.now(), detail: '' })],
     [3000, () => { /* breathe a moment, then the loop restarts */ }],
   ];
 

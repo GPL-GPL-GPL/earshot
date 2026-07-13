@@ -3,24 +3,29 @@
 Every wave ends with something Gabe can see or hear. Gates are binding — a wave isn't
 done until its gates pass. Status updated as waves complete.
 
-## W0 — Bootstrap + skeleton + first spoken words  `IN PROGRESS (2026-07-12)`
+## W0 — Bootstrap + skeleton + first spoken words  `DONE (2026-07-13)`
 - [x] Toolchain: MSVC Build Tools (VC workload), rustup stable-msvc 1.97, uv —
       installed + verified 2026-07-12.
 - [x] Repo + charter docs (ARCHITECTURE, design/, WAVES) committed.
 - [x] Salvage repos restored to ~/projects (earshot sparse-checkout, fleet-archive).
-- [ ] `protocol/earshot.protocol.json` v1 + codegen (TS + pydantic, checked in,
-      regen-diff test).
-- [ ] Engine skeleton: WS server + hello handshake + state machine + hello speech
+- [x] `protocol/earshot.protocol.json` v1 + codegen (TS + pydantic, checked in,
+      regen-diff test — in the test gate as its own step).
+- [x] Engine skeleton: WS server + hello handshake + state machine + hello speech
       (SAPI fallback ok; Kokoro if models fetched). `--mock` mode for UI dev.
-- [ ] Pill UI in browser mode (dev:web) against mock engine: all states + orb +
-      caption render.
-- [ ] Rust shell: 3 windows, park bottom-right, tray, supervisor spawn/attach.
-- [ ] `scripts/`: bootstrap.ps1 (Need+winget), dev.ps1, dev:web, test.ps1.
-- [ ] **aec_probe lifted + `--through-apm` extension; baseline run on real devices —
-      the AEC go/no-go number.**
-- **Gates:** protocol regen round-trip green; WS handshake + heartbeat tests green;
-  real Tauri pill parked bottom-right cycling states from the real engine;
-  **human gate: pill visible + "Earshot online" heard aloud.**
+- [x] Pill UI in browser mode (dev:web) against mock engine: all states + orb +
+      caption render. (`shell/src/core/protocol.ts` re-exports `protocol/gen/ts`
+      with compile-time drift guards.)
+- [x] Rust shell: 3 windows, park bottom-right, tray, supervisor spawn/attach.
+      (Attach path live-verified; spawn command verified standalone — identical
+      spawn line, hello parse, tree-kill.)
+- [x] `scripts/`: bootstrap.ps1 (Need+winget), dev.ps1, dev:web, test.ps1.
+- [x] **aec_probe lifted + `--through-apm` extension; baseline run on real devices —
+      the AEC go/no-go number: GO (docs/aec-baseline.md, ERLE ~11 dB converged,
+      residual −9.4 dB below room floor).**
+- **Gates:** protocol regen round-trip green ✓; WS handshake + heartbeat tests
+  green ✓ (144 engine tests); real Tauri pill parked bottom-right cycling states
+  from the real engine ✓; **human gate: pill visible + "Earshot online" heard
+  aloud — confirmed by Gabe 2026-07-13.**
 
 ## W1 — Half-duplex loop, all-local, zero cloud keys (already beats v1)
 Wake (Porcupine/OWW) → VAD/SmartTurn endpoint → GPU whisper → SDK brain (auth

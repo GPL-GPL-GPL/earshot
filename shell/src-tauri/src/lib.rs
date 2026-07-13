@@ -12,18 +12,14 @@
 //! ## Frontend coordination contract (do not break silently)
 //!
 //! The web assets are built by another agent; we coordinate via config only:
-//! - `tauri.conf.json` `build.devUrl` = `http://localhost:5173/pill/` (the vite
-//!   dev server, MPA with pages at `/pill/`, `/hud/`, `/onboarding/`). All
-//!   three window urls are `../<page>/index.html` — Tauri resolves them with
+//! - `tauri.conf.json` `build.devUrl` = `http://localhost:5183/pill/` (the vite
+//!   dev server, strictPort, MPA with pages at `/pill/`, `/hud/`, `/onboarding/`).
+//!   All three window urls are `../<page>/index.html` — Tauri resolves them with
 //!   RFC 3986 join, so they hit `/​<page>/index.html` against the dev base
 //!   (`/pill/`) AND against the prod base (`tauri://localhost/`, where `..`
 //!   at root is a no-op). Same config works in both modes.
-//! - `build.frontendDist` currently points at `placeholder-dist/` so
-//!   `cargo check` works before the web bundle exists.
-//!   **TODO(integrator): flip `frontendDist` to `"../dist"` once `shell/dist`
-//!   is built**; the dist layout must contain `pill/index.html`,
-//!   `hud/index.html`, `onboarding/index.html` (the web agent's vite MPA
-//!   build with `root: 'src'` already produces exactly that).
+//! - `build.frontendDist` = `../dist` (the vite MPA build; `placeholder-dist/`
+//!   remains only as the pre-integration stub).
 //!
 //! ## Engine info injection contract
 //!

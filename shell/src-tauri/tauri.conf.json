@@ -4,8 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.gabe.earshot2",
   "build": {
-    "devUrl": "http://localhost:5173/pill/",
-    "frontendDist": "placeholder-dist"
+    "beforeDevCommand": "npm run dev:web",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:5183/pill/",
+    "frontendDist": "../dist"
   },
   "app": {
     "withGlobalTauri": true,

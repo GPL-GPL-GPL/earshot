@@ -7,9 +7,11 @@
   "scripts": {
     "dev:web": "vite",
     "build": "vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
     "@types/node": "^24.0.0",
     "typescript": "^5.8.0",
     "vite": "^7.0.0"

@@ -4,6 +4,7 @@
 
     engine pytest      uv run pytest engine/tests -q   (repo-root uv project;
                                                         falls back to engine\)
+    protocol regen     uv run pytest protocol -q       (regen-diff drift guard)
     shell typecheck    npm run typecheck               (in shell\)
     shell build        npm run build                   (in shell\)
     cargo check        cargo check                     (in shell\src-tauri\)
@@ -106,6 +107,14 @@ if (Test-Path (Join-Path $RepoRoot 'pyproject.toml')) {
     }
 } else {
     Add-Result 'engine pytest' 'SKIP' '-' 'engine not built yet'
+}
+
+# ------------------------------------------------------------- protocol ------
+$protocolTest = Join-Path $RepoRoot 'protocol\test_regen.py'
+if (Test-Path $protocolTest) {
+    Invoke-Step 'protocol regen' $RepoRoot 'uv' @('run', 'pytest', 'protocol', '-q')
+} else {
+    Add-Result 'protocol regen' 'SKIP' '-' 'protocol tests not built yet'
 }
 
 # ---------------------------------------------------------------- shell ------

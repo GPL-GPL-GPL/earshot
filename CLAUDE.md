@@ -32,7 +32,8 @@ brain). Read before touching anything:
 Win11 Home 26200 · RTX 5070 Ti (Blackwell sm_120 — pin ctranslate2/cuDNN wheels) ·
 Python 3.12.10 · Node 26.4 · uv 0.11.28 · Rust 1.97 stable-msvc + MSVC Build Tools
 (installed 2026-07-12) · claude CLI 2.1.205 at ~/.local/bin · WebView2 present ·
-USB mic + Sound Blaster out (different clock domains — AEC risk #1) · Norton AV
+Creative Live! Cam webcam mic in + Scarlett Solo 4th Gen out — two USB devices,
+different clock domains (AEC risk #1; baseline GO, see docs/aec-baseline.md) · Norton AV
 (slow spawns; 45s startup grace exists for a reason). PowerShell 5.1 is the system
 shell: no `&&`, UTF-8-BOM script encoding.
 
@@ -42,11 +43,14 @@ tauri dev; `-Mock` for UI-only) → `scripts/test.ps1` (pytest + typecheck + bui
 cargo check). Engine standalone: `uv run earshot-engine run --port 8517 --token dev`.
 
 ## Session log / owner to-dos
-- W0 was mid-build 2026-07-12 when paused for a session handoff: a fleet built the
-  engine skeleton, pill UI, Tauri shell, scripts, protocol codegen, and AEC probe in
-  parallel; the INTEGRATION step (boundary reconciliation, test suite, live gate:
-  pill visible + "Earshot online" spoken + AEC baseline in docs/aec-baseline.md) had
-  NOT run. Trust nothing is wired until scripts/test.ps1 is green; check WAVES.md.
+- **W0 DONE 2026-07-13** — integration session reconciled the fleet's parallel
+  output: shell protocol.ts now re-exports protocol/gen/ts (compile-time drift
+  guards), tauri CLI dep + frontendDist/devUrl fixed, regen-diff test added to
+  the gate. scripts/test.ps1 green 5/5. Live gate passed (pill parked +
+  cycling, hello heard — human-confirmed). AEC baseline GO: docs/aec-baseline.md.
+  Known W0 rough edges: Ctrl+Alt+Space conflicts with another app's hotkey
+  (registration warns, non-fatal); supervisor *spawn* path verified standalone,
+  shell live-run only in attach mode so far. Next: W1.
 - Owner to-dos before W1/W2 gates: free Picovoice account + "hey earshot" .ppn
   (console.picovoice.ai, Windows platform); ElevenLabs key at hand (app is fully
   functional all-local without it).

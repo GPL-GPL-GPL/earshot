@@ -154,7 +154,7 @@ export class EngineSocket {
       ts: Date.now(),
       kind: 'event',
       name,
-      data: data as Record<string, unknown>,
+      data: data as unknown as Record<string, unknown>,
     });
   }
 

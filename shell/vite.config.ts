@@ -13,7 +13,7 @@ export default defineConfig({
   appType: 'mpa',
   server: {
     port: 5183,
-    strictPort: false,
+    strictPort: true, // tauri devUrl points here — silent port drift would blank the pill
   },
   preview: {
     port: 5183,

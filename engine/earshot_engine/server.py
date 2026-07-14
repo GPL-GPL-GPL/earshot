@@ -13,8 +13,9 @@
   engine.
 
 W0 cmd surface: interrupt, mute.set, settings.get, settings.patch,
-devices.list (real, via sounddevice). Everything else in the protocol
-answers ``ok:false, error:"...not implemented in W0..."``.
+devices.list (real, via sounddevice), say.text (SAPI demo speech — replaced
+by the brain dispatch in W1). Everything else in the protocol answers
+``ok:false, error:"...not implemented in W0..."``.
 """
 
 from __future__ import annotations
@@ -45,12 +46,19 @@ from .bus import (
     MuteSetCmd,
     RespData,
     RmsEvent,
+    SayStatus,
+    SayTextCmd,
     SettingsGetCmd,
     SettingsPatchCmd,
+    TtsEndEvent,
+    TtsEngine,
+    TtsStartEvent,
+    VoiceTier,
     now_ms,
 )
 from .config import Config
 from .state import EngineState, InvalidTransition, StateMachine
+from .tts_hello import speak
 
 HEARTBEAT_INTERVAL_S = 1.5  # protocol promise: state/rms at least every 2s
 
@@ -90,6 +98,7 @@ class EngineServer:
             "settings.get": self._cmd_settings_get,
             "settings.patch": self._cmd_settings_patch,
             "devices.list": self._cmd_devices_list,
+            "say.text": self._cmd_say_text,
         }
 
     @property
@@ -226,6 +235,48 @@ class EngineServer:
 
     async def _cmd_devices_list(self, _cmd: DevicesListCmd) -> dict[str, Any]:
         return await asyncio.to_thread(_query_devices, self._config)
+
+    async def _cmd_say_text(self, cmd: SayTextCmd) -> dict[str, Any]:
+        """W0 demo speech: typed text -> SAPI, driving the real state walk.
+
+        The design routes say.text through the brain as utterance{source:
+        hud_text}; W0 has no brain loop, so this speaks directly and walks
+        IDLE -> LISTENING -> THINKING -> SPEAKING -> IDLE so the pill renders
+        the turn honestly. The brain dispatch replaces this in W1.
+        """
+        text = cmd.text.strip()
+        if not text:
+            raise ValueError("say.text: empty text")
+        if self._machine.state is not EngineState.IDLE:
+            raise RuntimeError(
+                f"engine busy ({self._machine.state.value}); try again when idle"
+            )
+        utterance_id = f"u-{secrets.token_hex(4)}"
+        turn_id = f"t-{secrets.token_hex(4)}"
+        for hop in (EngineState.LISTENING, EngineState.THINKING, EngineState.SPEAKING):
+            self._machine.to(hop, detail="say.text")
+        self._bus.publish(
+            TtsStartEvent(
+                utterance_id=utterance_id,
+                turn_id=turn_id,
+                engine=TtsEngine.SAPI,
+                tier=VoiceTier.ROUTINE,
+                text=text,
+            )
+        )
+        ok = await speak(text)
+        self._bus.publish(
+            TtsEndEvent(
+                utterance_id=utterance_id,
+                status=SayStatus.COMPLETED if ok else SayStatus.FAILED,
+                text_spoken=text if ok else "",
+                chars_spoken=len(text) if ok else 0,
+            )
+        )
+        self._machine.to(EngineState.IDLE, detail="say.text done")
+        if not ok:
+            raise RuntimeError("SAPI speech failed (see engine stderr)")
+        return {"utterance_id": utterance_id, "chars_spoken": len(text)}
 
     # -- outbound -----------------------------------------------------------------
 

@@ -1,4 +1,4 @@
-"""Turn log — %LOCALAPPDATA%/earshot2/turns.jsonl (brain.md §3). W0 stub.
+"""Turn log — %LOCALAPPDATA%/earshot/turns.jsonl (brain.md §3). W0 stub.
 
 Port + extension of salvage fleet-5 ``session_log.rs`` TurnRecord: one JSON
 line per turn, append-only, best-effort writes, corruption-tolerant reads
@@ -31,7 +31,7 @@ class TurnLog:
     """Append-only JSONL writer/reader for TurnRecords. W0 stub."""
 
     def __init__(self, path: Path | None = None) -> None:
-        self._path = path  # None -> %LOCALAPPDATA%/earshot2/turns.jsonl
+        self._path = path  # None -> %LOCALAPPDATA%/earshot/turns.jsonl
 
     def append(self, record: TurnRecord) -> None:
         raise NotImplementedError("TurnLog lands in W1 (brain.md §3)")

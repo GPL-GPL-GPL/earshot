@@ -183,7 +183,7 @@ If barge-in triggers but STT finalizes to empty/garbage (<0.25s speech or no tex
 ### TTS tiering + credit conservation
 
 - **Voice router** (`tts/router.py`): policy-driven, input = `voice_class` hint from brain (`ack | routine | presence`) + meter state + user mode. Modes: `tiered` (default: acks+routine→Kokoro, presence→ElevenLabs), `all_local`, `all_eleven_degrade` (ElevenLabs until soft cap, then degrade). Never hardcoded.
-- **Credit meter** (`metering.py`): counts chars actually sent to ElevenLabs, persisted per-day/per-month (`%LOCALAPPDATA%\earshot2\meter.json`). Soft cap 80% of monthly (~160k chars) → presence-only; hard cap → all-Kokoro. Exposed as `meter` events to UI.
+- **Credit meter** (`metering.py`): counts chars actually sent to ElevenLabs, persisted per-day/per-month (`%LOCALAPPDATA%\earshot\meter.json`). Soft cap 80% of monthly (~160k chars) → presence-only; hard cap → all-Kokoro. Exposed as `meter` events to UI.
 - **Ack clips:** pre-synthesized once via ElevenLabs in the product voice (~10 clips × ~30 chars, one-time), cached as 24k WAVs, played locally — zero runtime credits, zero TTFB. Ack policy: timer fires at ~900ms after `utterance` dispatch if no `say` has arrived AND brain hasn't sent explicit `ack`/`no_ack`; suppressed for turns the brain flags as chat-fast.
 - **Sentencer** (`tts/sentencer.py`): splits `say_delta` stream at sentence punctuation, or at first comma/clause past 40 chars for the *first* chunk only (first-sentence-fast), then whole sentences.
 

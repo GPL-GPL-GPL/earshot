@@ -5,7 +5,7 @@ sentence_chunk -> Kokoro unless a presence moment (turn > 45s, explicit
 "good voice" request — sticky, or greeting of the day) upgrades it to
 ElevenLabs Flash. Tier decided at the FIRST chunk of the final answer (no
 mid-reply voice switch). CreditLedger persists to
-%LOCALAPPDATA%/earshot2/credits.json: daily reply allowance (default 20) +
+%LOCALAPPDATA%/earshot/credits.json: daily reply allowance (default 20) +
 monthly char budget (default 180k); below 15% remaining -> auto-degrade to
 Kokoro with a one-time spoken notice; EL API failure -> silent Kokoro
 fallback.

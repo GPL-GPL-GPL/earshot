@@ -13,10 +13,10 @@
 use anyhow::Result;
 use keyring::Entry;
 
-/// Service name in the OS credential store. All earshot2 secrets live in this
-/// namespace (visible as "earshot2" in Windows Credential Manager) so they
+/// Service name in the OS credential store. All earshot secrets live in this
+/// namespace (visible as "earshot" in Windows Credential Manager) so they
 /// can be found — and wiped — together.
-const SERVICE: &str = "earshot2";
+const SERVICE: &str = "earshot";
 
 /// ElevenLabs API key (optional — presence-tier TTS, W2).
 pub const ELEVENLABS_API_KEY: &str = "elevenlabs_api_key";

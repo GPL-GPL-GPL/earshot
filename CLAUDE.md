@@ -1,4 +1,4 @@
-# CLAUDE.md — earshot2
+# CLAUDE.md — earshot
 
 Always-on desktop Jarvis for Windows 11 (full-duplex voice + unsandboxed Claude agent
 brain). Read before touching anything:

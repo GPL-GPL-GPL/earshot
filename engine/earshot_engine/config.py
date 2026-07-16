@@ -1,4 +1,4 @@
-"""Engine configuration — dataclasses + TOML at %LOCALAPPDATA%\\earshot2\\config.toml.
+"""Engine configuration — dataclasses + TOML at %LOCALAPPDATA%\\earshot\\config.toml.
 
 Defaults are the design-doc constants (docs/design/engine.md §2-§4):
 200ms silence floor / 2000ms cap endpointing, 8s no-speech timeout, 7s
@@ -26,9 +26,9 @@ DEFAULT_WS_PORT = 8517
 
 
 def config_dir() -> Path:
-    """%LOCALAPPDATA%\\earshot2 (created on demand by save())."""
+    """%LOCALAPPDATA%\\earshot (created on demand by save())."""
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-    return Path(base) / "earshot2"
+    return Path(base) / "earshot"
 
 
 def default_config_path() -> Path:
@@ -101,7 +101,7 @@ class Config:
         """Write TOML (tiny hand emitter — stdlib has no writer; W0 deps only)."""
         target = Path(path) if path is not None else (self.path or default_config_path())
         target.parent.mkdir(parents=True, exist_ok=True)
-        lines: list[str] = ["# earshot2 engine config — edited by settings.patch and by hand\n"]
+        lines: list[str] = ["# earshot engine config — edited by settings.patch and by hand\n"]
         for section, values in self.to_dict().items():
             lines.append(f"[{section}]")
             for key, value in values.items():

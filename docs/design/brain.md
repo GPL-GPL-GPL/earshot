@@ -48,7 +48,7 @@
 ## 2. Conversation policy engine
 
 ### 2.1 Instant acks
-- **Pre-synthesized clips** generated at install/startup into `%LOCALAPPDATA%\earshot2\ack_cache\`. Clip banks: *acknowledge* ("on it", "sure", "let me look", "mm-hm"), *queued* ("got it — I'll fold that in"), *stopped* ("stopped"), *resumed* ("picking that back up"), *error* ("hm, that didn't work"). Random rotation within a bank. *(Coordinator reconciliation: clips synthesized once via ElevenLabs in the product voice, regenerated on voice change — negligible one-time chars, premium presence in the most-heard utterances.)*
+- **Pre-synthesized clips** generated at install/startup into `%LOCALAPPDATA%\earshot\ack_cache\`. Clip banks: *acknowledge* ("on it", "sure", "let me look", "mm-hm"), *queued* ("got it — I'll fold that in"), *stopped* ("stopped"), *resumed* ("picking that back up"), *error* ("hm, that didn't work"). Random rotation within a bank. *(Coordinator reconciliation: clips synthesized once via ElevenLabs in the product voice, regenerated on voice change — negligible one-time chars, premium presence in the most-heard utterances.)*
 - **When to ack:** don't ack instantly by default — start a **900 ms TTFA timer** at dispatch; if the first speakable sentence hasn't reached TTS by then, play an ack. Avoids the "Sure. — It's 3 p.m." double-speak on fast turns. Exception: utterances matching action-verb heuristics (`fix|run|build|deploy|refactor|search|install|write|create…`) ack immediately (they're never sub-second).
 - **Suppression:** acks are always interruptible and never queued; barge-in or a new final_transcript kills a playing ack instantly. Never ack twice within one turn.
 
@@ -63,7 +63,7 @@
 
 ### 2.3 TTS tier routing + credit budget (policy-owned)
 - Every speech item carries a `tier`: `ack_cue` → always local clip. `tool_note` → Kokoro. `sentence_chunk` → Kokoro by default; **upgrade to ElevenLabs Flash** when any of: (a) turn ran > 45 s (the long-awaited "reward" answer — presence moment), (b) explicit request ("read it in the good voice") — sticky for the session until countermanded, (c) session-start greeting of the day. Tier decided at the *first* chunk of the final answer (no mid-reply voice switch).
-- **CreditLedger** persisted to `%LOCALAPPDATA%\earshot2\credits.json`: daily reply allowance (default 20/day, under the ≈30 ceiling) + monthly char budget (default 180k of the 200k). Below 15% remaining → auto-degrade everything to Kokoro and say once: "I'm running low on the premium voice this month — switching to my regular voice." ElevenLabs API failure → silent Kokoro fallback + one log line.
+- **CreditLedger** persisted to `%LOCALAPPDATA%\earshot\credits.json`: daily reply allowance (default 20/day, under the ≈30 ceiling) + monthly char budget (default 180k of the 200k). Below 15% remaining → auto-degrade everything to Kokoro and say once: "I'm running low on the premium voice this month — switching to my regular voice." ElevenLabs API failure → silent Kokoro fallback + one log line.
 
 ### 2.4 Progress narration
 - **PreToolUse hook → NarrationGovernor** (in-process callback; returns `{}` so it never blocks the tool):
@@ -102,7 +102,7 @@
 - **"work on gabes-platform"** = local intent (no model turn): `ProjectRegistry` resolves the voice name (fuzzy match over `~/projects` dir names + alias map), then re-anchor and inject a focus block into the system prompt template. Spoken: "Switched to gabes-platform." + (if an archived session exists) "Want me to pick up where we left off?" — "yes" → new client with `resume=<sid>` (`fork_session=False`).
 - **Idle timeout:** 2 h without a turn → close the client, mark archived in `state/sessions.json` (`{focus: {session_id, cwd, last_active, archived}}`). Next wake starts fresh at the last focus; "pick up where we left off" resumes the archived id. Claude Code's own JSONL under `~/.claude/projects/<slug>/<session-id>.jsonl` is the durable full-fidelity record — never re-implement it.
 - **Rotate-on-edit (salvaged lesson):** the CLI freezes the system prompt at session creation; any config/system-prompt/model change → new session id (old one stays resumable).
-- **Turn log (salvage + extend fleet-5 `TurnRecord`):** `%LOCALAPPDATA%\earshot2\turns.jsonl`, one line per turn: `{ts_ms, session_id, focus, user, spoken, tool_uses, duration_ms, interrupted, tts_tier, model}`. Append-only, best-effort writes, corruption-tolerant reads. The system prompt tells the agent this path exists so "what did we do yesterday" is a Read/Grep away.
+- **Turn log (salvage + extend fleet-5 `TurnRecord`):** `%LOCALAPPDATA%\earshot\turns.jsonl`, one line per turn: `{ts_ms, session_id, focus, user, spoken, tool_uses, duration_ms, interrupted, tts_tier, model}`. Append-only, best-effort writes, corruption-tolerant reads. The system prompt tells the agent this path exists so "what did we do yesterday" is a Read/Grep away.
 - **Multi-project awareness:** registry scan of `~/projects` at startup + on demand (dir name, is-git, has-CLAUDE.md), alias map editable by voice ("call this project *platform*").
 
 ---

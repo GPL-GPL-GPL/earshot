@@ -6,7 +6,7 @@ speakable sentence has reached TTS by then, play a clip from the
 immediately. Never ack twice in one turn; barge-in or a new final transcript
 kills a playing ack and permanently disarms this turn's timer. Clip banks
 (acknowledge/queued/stopped/resumed/error) are pre-synthesized WAVs in
-%LOCALAPPDATA%/earshot2/ack_cache/ — the engine plays them, this policy only
+%LOCALAPPDATA%/earshot/ack_cache/ — the engine plays them, this policy only
 picks them (bus frames Ack/NoAck).
 """
 

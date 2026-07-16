@@ -11,7 +11,7 @@ Speaker-to-mic echo leakage probe for Earshot v2 — the W0 AEC go/no-go tool.
 
 Lifted from v1 variant-b-codex (`git show
 origin/factory-reset-backup-2026-07-08:variant-b-codex/src-tauri/sidecar/aec_probe.py`
-in ~/projects/earshot) and extended with `--through-apm`.
+in ~/projects/earshot-archive/earshot) and extended with `--through-apm`.
 
 Two modes:
 

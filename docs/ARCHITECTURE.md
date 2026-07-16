@@ -7,7 +7,7 @@ Approved 2026-07-12. This is the reconciled summary; full component designs live
 ## Why v2 exists
 
 The v1 family (`earshot` + 10-repo `earshot-fleet-archive`, now read-only history at
-`~/projects/earshot` and `~/projects/earshot-fleet-archive`) demonstrably ran but hit a
+`~/projects/earshot-archive/earshot` and `~/projects/earshot-archive/earshot-fleet-archive`) demonstrably ran but hit a
 structural ceiling: half-duplex (mic closed during TTS + 700ms cooldown = the
 self-echo bug), batch STT, fresh `claude.exe` spawn per turn, nothing spoken until the
 final result — ~6-10s from end-of-speech to first audio. AEC, voice barge-in, and

@@ -3,7 +3,7 @@
 Only finished if the SDK path breaks (brain.md §1 "keep warm, don't build
 twice"). It ports the proven recipe from salvage
 ``git show main:variant-b-tauri/src-tauri/src/claude_cli.rs`` (in
-C:/Users/gabeb/projects/earshot): ``claude -p --output-format stream-json
+C:/Users/gabeb/projects/earshot-archive/earshot): ``claude -p --output-format stream-json
 --verbose --include-partial-messages --input-format stream-json``, uuid5
 session ids, resume-then-session-id retry, rotate-session-on-prompt-edit,
 graceful degrade when ``--include-partial-messages`` is rejected, and the

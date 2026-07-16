@@ -24,9 +24,9 @@ brain). Read before touching anything:
   can see or hear; gates in WAVES.md are binding.
 - **Fable-only subagents** for this project (owner directive), ultra orchestration
   authorized.
-- Salvage repos at `~/projects/earshot` (sparse checkout — some files only via
+- Salvage repos at `~/projects/earshot-archive/earshot` (sparse checkout — some files only via
   `git show main:<path>` or `git show origin/factory-reset-backup-2026-07-08:<path>`)
-  and `~/projects/earshot-fleet-archive` are READ-ONLY references.
+  and `~/projects/earshot-archive/earshot-fleet-archive` are READ-ONLY references.
 
 ## Machine facts (2026-07-12)
 Win11 Home 26200 · RTX 5070 Ti (Blackwell sm_120 — pin ctranslate2/cuDNN wheels) ·

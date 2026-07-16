@@ -1,8 +1,8 @@
 # Earshot v2 — Part 2: The Brain (Claude agent + conversation policy) Implementation Plan
 
 > Design report from the brain Plan agent (2026-07-12), preserved verbatim.
-> Salvage paths now live permanently at `C:\Users\gabeb\projects\earshot` and
-> `C:\Users\gabeb\projects\earshot-fleet-archive`.
+> Salvage paths now live permanently at `C:\Users\gabeb\projects\earshot-archive\earshot` and
+> `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive`.
 
 ## 0. Verified ground truth
 
@@ -238,4 +238,4 @@ Secondary watch items: Windows console encoding for the subprocess (force UTF-8 
 - `brain/session/manager.py` — session lifecycle, focus re-anchoring, idle archival, deterministic resume
 - `brain/prompts/system_v2.md` — the voice contract the whole policy engine depends on
 
-Reference salvage: `C:\Users\gabeb\projects\earshot` (`git show main:variant-b-tauri/src-tauri/src/claude_cli.rs`) and `C:\Users\gabeb\projects\earshot-fleet-archive\earshot-product-fleet-5\src-tauri\src\session_log.rs`.
+Reference salvage: `C:\Users\gabeb\projects\earshot-archive\earshot` (`git show main:variant-b-tauri/src-tauri/src/claude_cli.rs`) and `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive\earshot-product-fleet-5\src-tauri\src\session_log.rs`.

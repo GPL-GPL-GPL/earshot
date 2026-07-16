@@ -2,7 +2,7 @@
 
 > Design report from the voice-engine Plan agent (2026-07-12), preserved verbatim.
 > Salvage paths referenced as `scratchpad/...` now live permanently at
-> `C:\Users\gabeb\projects\earshot` and `C:\Users\gabeb\projects\earshot-fleet-archive`.
+> `C:\Users\gabeb\projects\earshot-archive\earshot` and `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive`.
 
 ## 0. Framework decision: hand-rolled asyncio engine (NOT Pipecat)
 
@@ -290,8 +290,8 @@ UI (WS client, read-mostly): subscribes `state`, `vu {rms, vad}` (~10-30Hz), `pa
 
 ## Key salvage files
 
-- `C:\Users\gabeb\projects\earshot-fleet-archive\earshot-refactor-fleet-2\src-tauri\sidecar\earshot_sidecar.py` — VADCapture 227–372, WakeListener 387–500, ElevenLabs drain-wait 619–630, Windows stdio fixes 922–965
-- `C:\Users\gabeb\projects\earshot` → `git show origin/factory-reset-backup-2026-07-08:variant-b-codex/src-tauri/sidecar/aec_probe.py` (lift verbatim, extend with --through-apm; run first)
-- `C:\Users\gabeb\projects\earshot` → `git show origin/factory-reset-backup-2026-07-08:variant-b-codex/src-tauri/sidecar/earshot_sidecar.py` (AudioController cancel cascade, lines 59–110)
-- `C:\Users\gabeb\projects\earshot` → `git show origin/factory-reset-backup-2026-07-08:variant-c-python/src/earshot/tts.py` (streaming interruptible playback loop shape)
-- `C:\Users\gabeb\projects\earshot-fleet-archive\earshot-refactor-fleet-4\src-tauri\sidecar\earshot_sidecar.py` (minimal protocol reference)
+- `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive\earshot-refactor-fleet-2\src-tauri\sidecar\earshot_sidecar.py` — VADCapture 227–372, WakeListener 387–500, ElevenLabs drain-wait 619–630, Windows stdio fixes 922–965
+- `C:\Users\gabeb\projects\earshot-archive\earshot` → `git show origin/factory-reset-backup-2026-07-08:variant-b-codex/src-tauri/sidecar/aec_probe.py` (lift verbatim, extend with --through-apm; run first)
+- `C:\Users\gabeb\projects\earshot-archive\earshot` → `git show origin/factory-reset-backup-2026-07-08:variant-b-codex/src-tauri/sidecar/earshot_sidecar.py` (AudioController cancel cascade, lines 59–110)
+- `C:\Users\gabeb\projects\earshot-archive\earshot` → `git show origin/factory-reset-backup-2026-07-08:variant-c-python/src/earshot/tts.py` (streaming interruptible playback loop shape)
+- `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive\earshot-refactor-fleet-4\src-tauri\sidecar\earshot_sidecar.py` (minimal protocol reference)

@@ -1,8 +1,8 @@
 # Earshot v2 — Part 3: Shell, Packaging, Repo Layout, and Phased Delivery Plan
 
 > Design report from the shell/delivery Plan agent (2026-07-12), preserved verbatim.
-> Salvage paths now live permanently at `C:\Users\gabeb\projects\earshot` and
-> `C:\Users\gabeb\projects\earshot-fleet-archive`. Toolchain note: MSVC Build Tools,
+> Salvage paths now live permanently at `C:\Users\gabeb\projects\earshot-archive\earshot` and
+> `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive`. Toolchain note: MSVC Build Tools,
 > rustup (1.97 stable-msvc) and uv were installed 2026-07-12 — the bootstrap long
 > pole is already retired on this machine; bootstrap.ps1 still needs to handle a
 > fresh machine.
@@ -157,8 +157,8 @@ Every wave ends with something Gabe can **see or hear**.
 5. **Auto-start UX failure** (Run key disabled by AV, stuck "starting" pill). Mitigate: Doctor verifies Run key; autostart toggle; `--autostart` silent mode; grace state distinguishes "warming up" from "broken".
 
 ## Critical salvage files
-- `C:\Users\gabeb\projects\earshot` → `git show main:variant-b-tauri/src-tauri/tauri.conf.json` (pill window recipe), `src/sidecar.rs` + `src/secrets.rs` (spawn env; keyring)
-- `C:\Users\gabeb\projects\earshot-fleet-archive\earshot-product-fleet-5\src\scripts\app.ts` + `src\styles\app.css` — pill state machine, error humanizers, caption marquee
-- `C:\Users\gabeb\projects\earshot-fleet-archive\earshot-product-fleet-5\src\scripts\dashboard.ts` — day-grouped session viewer
-- `C:\Users\gabeb\projects\earshot-fleet-archive\earshot-product-fleet-2\src-tauri\src\tray.rs` (+ siblings) — reference Rust module decomposition
-- `C:\Users\gabeb\projects\earshot-fleet-archive\earshot-refactor-fleet-4\Install-Earshot.ps1` — `Need` probe helper for bootstrap.ps1
+- `C:\Users\gabeb\projects\earshot-archive\earshot` → `git show main:variant-b-tauri/src-tauri/tauri.conf.json` (pill window recipe), `src/sidecar.rs` + `src/secrets.rs` (spawn env; keyring)
+- `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive\earshot-product-fleet-5\src\scripts\app.ts` + `src\styles\app.css` — pill state machine, error humanizers, caption marquee
+- `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive\earshot-product-fleet-5\src\scripts\dashboard.ts` — day-grouped session viewer
+- `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive\earshot-product-fleet-2\src-tauri\src\tray.rs` (+ siblings) — reference Rust module decomposition
+- `C:\Users\gabeb\projects\earshot-archive\earshot-fleet-archive\earshot-refactor-fleet-4\Install-Earshot.ps1` — `Need` probe helper for bootstrap.ps1
